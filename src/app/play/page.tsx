@@ -1336,7 +1336,7 @@ function PlayPageClient() {
             }
             const hls = new Hls({
               debug: false, // 关闭日志
-              enableWorker: true, // WebWorker 解码，降低主线程压力
+              enableWorker: false, // WebWorker 解码，降低主线程压力
               lowLatencyMode: false, // 点播无需低延迟，关闭后缓冲更充足，弱网下不易卡顿
 
               /* 缓冲/内存相关 */
