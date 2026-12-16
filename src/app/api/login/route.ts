@@ -119,7 +119,9 @@ export async function POST(req: NextRequest) {
       // 验证成功，设置认证cookie
       const response = NextResponse.json({ ok: true });
       const cookieValue = await generateAuthCookie(
-        undefined,
+        // 必须带 username：搜索/收藏等接口都要求 authInfo.username，
+        // 传 undefined 会导致登录成功但所有接口 401
+        process.env.USERNAME || 'user',
         password,
         'user',
         true
