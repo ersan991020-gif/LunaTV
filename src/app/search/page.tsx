@@ -29,13 +29,6 @@ function SearchPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // 隐藏入口：搜索 zhd1020 时跳转到成人专区
-  useEffect(() => {
-    const hidden = (searchParams.get('q') || '').trim().toLowerCase();
-    if (hidden === 'zhd1020') {
-      router.replace('/adult');
-    }
-  }, [searchParams, router]);
   const currentQueryRef = useRef<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
