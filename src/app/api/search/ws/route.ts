@@ -31,7 +31,9 @@ export async function GET(request: NextRequest) {
   }
 
   const config = await getConfig();
-  const apiSites = await getAvailableApiSites(authInfo.username);
+  const apiSites = (await getAvailableApiSites(authInfo.username)).filter(
+    (s) => !(s.name || '').includes('🔞')
+  );
 
   // 共享状态
   let streamClosed = false;
