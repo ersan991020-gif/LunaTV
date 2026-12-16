@@ -1369,7 +1369,9 @@ function PlayPageClient() {
                   setVideoQuality(`${lv.width}x${lv.height}`);
                   return;
                 }
-              } catch (_) {}
+              } catch {
+                // 读不到分辨率信息时，下面用视频实际尺寸兜底
+              }
               const v = video as HTMLVideoElement;
               if (v && v.videoWidth && v.videoHeight) {
                 setVideoQuality(`${v.videoWidth}x${v.videoHeight}`);
