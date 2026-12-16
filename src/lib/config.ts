@@ -333,7 +333,6 @@ export async function getConfig(): Promise<AdminConfig> {
     // 把 ConfigFile 里的播放源合并进 SourceConfig。
     // 原代码只在上传配置文件 / 定时任务时调用 refineConfig，普通读取路径不调用，
     // 于是 localstorage 模式下 SourceConfig 永远为空、搜索一个源都用不上。
-    adminConfig = refineConfig(adminConfig);
     // 播放源为空的场合（localstorage 模式没有服务端存储）注入代码内置的默认源。
     // 必须放在 getInitConfig / configSelfCheck 之后：这两步会把 adminConfig 补成非空，
     // 那时候才知道 ConfigFile 里到底有没有源。
@@ -345,7 +344,9 @@ export async function getConfig(): Promise<AdminConfig> {
     } catch {
       adminConfig.ConfigFile = DEFAULT_SOURCES_JSON;
     }
-    cachedConfig = adminConfig;
+    
+        adminConfig = refineConfig(adminConfig);
+cachedConfig = adminConfig;
     cachedConfigAt = Date.now();
     // 仅在首次初始化时回写，避免每次缓存过期都产生一次写库
     if (needInit) {
