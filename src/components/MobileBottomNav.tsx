@@ -43,6 +43,11 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       href: '/douban?type=show',
     },
     {
+      icon: Star,
+      label: '短剧',
+      href: '/search?q=短剧',
+    },
+    {
       icon: Radio,
       label: '直播',
       href: '/live',
