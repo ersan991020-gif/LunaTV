@@ -58,7 +58,9 @@ async function generateSuggestions(config: AdminConfig, query: string, username:
 > {
   const queryLower = query.toLowerCase();
 
-  const apiSites = await getAvailableApiSites(username);
+  const apiSites = (await getAvailableApiSites(username)).filter(
+    (s) => !(s.name || '').includes('🔞')
+  );
   let realKeywords: string[] = [];
 
   if (apiSites.length > 0) {
