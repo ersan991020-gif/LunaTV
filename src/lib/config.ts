@@ -315,17 +315,6 @@ export async function getConfig(): Promise<AdminConfig> {
     let adminConfig: AdminConfig | null = null;
     try {
       adminConfig = await db.getAdminConfig();
-      // 源为空的场合（例如 localstorage 模式）注入代码内置的默认源
-      try {
-        if (adminConfig) {
-          const parsed = JSON.parse(adminConfig.ConfigFile || '{}');
-          if (!parsed.api_site || Object.keys(parsed.api_site).length === 0) {
-            adminConfig.ConfigFile = DEFAULT_SOURCES_JSON;
-          }
-        }
-      } catch {
-        if (adminConfig) adminConfig.ConfigFile = DEFAULT_SOURCES_JSON;
-      }
     } catch (e) {
       console.error('获取管理员配置失败:', e);
       // 读库失败时回退到旧缓存，避免整站不可用
@@ -341,6 +330,17 @@ export async function getConfig(): Promise<AdminConfig> {
       adminConfig = await getInitConfig("");
     }
     adminConfig = configSelfCheck(adminConfig);
+    // 播放源为空的场合（localstorage 模式没有服务端存储）注入代码内置的默认源。
+    // 必须放在 getInitConfig / configSelfCheck 之后：这两步会把 adminConfig 补成非空，
+    // 那时候才知道 ConfigFile 里到底有没有源。
+    try {
+      const parsedCfg = JSON.parse(adminConfig.ConfigFile || '{}');
+      if (!parsedCfg.api_site || Object.keys(parsedCfg.api_site).length === 0) {
+        adminConfig.ConfigFile = DEFAULT_SOURCES_JSON;
+      }
+    } catch {
+      adminConfig.ConfigFile = DEFAULT_SOURCES_JSON;
+    }
     cachedConfig = adminConfig;
     cachedConfigAt = Date.now();
     // 仅在首次初始化时回写，避免每次缓存过期都产生一次写库
