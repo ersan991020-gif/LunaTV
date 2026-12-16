@@ -29,9 +29,10 @@ jobs:
               const m=old.match(/DEFAULT_SOURCES_JSON\s*=\s*(.*);\s*$/m);
               if (m) prev=JSON.parse(JSON.parse(m[1]));
             } catch(e) {}
+            const sitesClean=Object.fromEntries(Object.entries(sites).filter(([k,v])=>!(String(v.name||'').includes('\u{1F51E}'))));
             const out={
               cache_time: d.cache_time||7200,
-              api_site: sites,
+              api_site: sitesClean,
               custom_category: prev.custom_category || []
             };
             const header='// 播放源配置 —— 独立文件，避免与上游 config.ts 冲突\n'+
