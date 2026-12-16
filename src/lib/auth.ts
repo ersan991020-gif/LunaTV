@@ -14,7 +14,12 @@ export function getAuthInfoFromCookie(request: NextRequest): {
   }
 
   try {
-    const decoded = decodeURIComponent(authCookie.value);
+    let decoded = decodeURIComponent(authCookie.value);
+    // 处理双重编码：Next.js 设置 cookie 时已经编码过一次，
+    // 这里再解一次才能拿到真正的 JSON（与浏览器端逻辑保持一致）
+    if (decoded.includes('%')) {
+      decoded = decodeURIComponent(decoded);
+    }
     const authData = JSON.parse(decoded);
     return authData;
   } catch (error) {
