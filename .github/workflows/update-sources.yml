@@ -3,7 +3,7 @@ name: Update sources
 on:
   schedule:
     - cron: '0 20 * * *'      # 每天 20:00 UTC（北京时间次日 04:00）
-  workflow_dispatch:           # 也可以手动点运行
+  workflow_dispatch:
 
 jobs:
   update:
@@ -17,21 +17,30 @@ jobs:
         run: |
           set -e
           URL="https://raw.githubusercontent.com/hafrey1/LunaTV-config/main/LunaTV-config.json"
-          curl -fsSL --max-time 60 "https://ghproxy.net/$URL" -o /tmp/src.json ||           curl -fsSL --max-time 60 "$URL" -o /tmp/src.json
+          curl -fsSL --max-time 60 "https://ghproxy.net/$URL" -o /tmp/src.json || \
+          curl -fsSL --max-time 60 "$URL" -o /tmp/src.json
           node -e "
             const fs=require('fs');
             const d=JSON.parse(fs.readFileSync('/tmp/src.json','utf8'));
             const sites=d.api_site||{};
+            let prev={};
+            try {
+              const old=fs.readFileSync('src/lib/default-sources.ts','utf8');
+              const m=old.match(/DEFAULT_SOURCES_JSON\s*=\s*(.*);\s*$/m);
+              if (m) prev=JSON.parse(JSON.parse(m[1]));
+            } catch(e) {}
             const out={
               cache_time: d.cache_time||7200,
-              api_site: sites
+              api_site: sites,
+              custom_category: prev.custom_category || []
             };
             const header='// 播放源配置 —— 独立文件，避免与上游 config.ts 冲突\n'+
                          '// 由 .github/workflows/update-sources.yml 自动更新\n'+
                          'export const DEFAULT_SOURCES_JSON = ';
             fs.writeFileSync('src/lib/default-sources.ts',
               header + JSON.stringify(JSON.stringify(out)) + ';\n');
-            console.log('sources:', Object.keys(sites).length);
+            console.log('sources:', Object.keys(sites).length,
+                        'categories:', out.custom_category.length);
           "
 
       - name: Commit if changed
