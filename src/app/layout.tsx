@@ -19,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   const config = await getConfig();
   let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
-  // 始终加载配置（localstorage 模式下也能读取内置源与分类）
-  if (true) {
+  if (true) { // 始终加载配置
     siteName = config.SiteConfig.SiteName;
   }
 
@@ -61,7 +60,7 @@ export default async function RootLayout({
     type: 'movie' | 'tv';
     query: string;
   }[];
-  if (storageType !== 'localstorage') {
+  if (true) { // 始终加载配置
     const config = await getConfig();
     siteName = config.SiteConfig.SiteName;
     announcement = config.SiteConfig.Announcement;
