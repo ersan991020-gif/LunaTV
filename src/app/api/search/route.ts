@@ -34,7 +34,9 @@ export async function GET(request: NextRequest) {
   }
 
   const config = await getConfig();
-  const apiSites = await getAvailableApiSites(authInfo.username);
+  const apiSites = (await getAvailableApiSites(authInfo.username)).filter(
+    (s) => !(s.name || '').includes('🔞')
+  );
 
   // 添加超时控制和错误处理，避免慢接口拖累整体响应
   const searchPromises = apiSites.map((site) =>
