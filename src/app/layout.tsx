@@ -17,9 +17,10 @@ export const dynamic = 'force-dynamic';
 // 动态生成 metadata，支持配置更新后的标题变化
 export async function generateMetadata(): Promise<Metadata> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
+  const alwaysLoadConfig = true;
   const config = await getConfig();
   let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
-  if (true) { // 始终加载配置
+  if (alwaysLoadConfig) {
     siteName = config.SiteConfig.SiteName;
   }
 
@@ -40,6 +41,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
+  const alwaysLoadConfig = true;
 
   let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
   let announcement =
@@ -60,7 +62,7 @@ export default async function RootLayout({
     type: 'movie' | 'tv';
     query: string;
   }[];
-  if (true) { // 始终加载配置
+  if (alwaysLoadConfig) {
     const config = await getConfig();
     siteName = config.SiteConfig.SiteName;
     announcement = config.SiteConfig.Announcement;
