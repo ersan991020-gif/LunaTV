@@ -192,6 +192,8 @@ function PlayPageClient() {
 
   // 换源加载状态
   const [isVideoLoading, setIsVideoLoading] = useState(true);
+  // 当前画质（从 m3u8 分辨率或视频尺寸读取）
+  const [videoQuality, setVideoQuality] = useState('');
   const [videoLoadingStage, setVideoLoadingStage] = useState<
     'initing' | 'sourceChanging'
   >('initing');
@@ -1336,7 +1338,7 @@ function PlayPageClient() {
             }
             const hls = new Hls({
               debug: false, // 关闭日志
-              enableWorker: false, // WebWorker 解码，降低主线程压力
+              enableWorker: true, // WebWorker 解码，降低主线程压力
               lowLatencyMode: false, // 点播无需低延迟，关闭后缓冲更充足，弱网下不易卡顿
 
               /* 缓冲/内存相关 */
@@ -1356,6 +1358,27 @@ function PlayPageClient() {
             video.hls = hls;
 
             ensureVideoSource(video, url);
+
+            // 记录当前画质：优先读 HLS 的分辨率信息，取不到就用视频实际尺寸
+            const updateQuality = () => {
+              try {
+                const levels = hls.levels || [];
+                const idx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
+                const lv = levels[idx];
+                if (lv && lv.width && lv.height) {
+                  setVideoQuality(`${lv.width}x${lv.height}`);
+                  return;
+                }
+              } catch (_) {}
+              const v = video as HTMLVideoElement;
+              if (v && v.videoWidth && v.videoHeight) {
+                setVideoQuality(`${v.videoWidth}x${v.videoHeight}`);
+              }
+            };
+            hls.on(Hls.Events.MANIFEST_PARSED, updateQuality);
+            hls.on(Hls.Events.LEVEL_LOADED, updateQuality);
+            hls.on(Hls.Events.LEVEL_SWITCHED, updateQuality);
+            (video as HTMLVideoElement).addEventListener('loadedmetadata', updateQuality);
 
             hls.on(Hls.Events.ERROR, function (event: any, data: any) {
               console.error('HLS Error:', event, data);
@@ -1834,6 +1857,11 @@ function PlayPageClient() {
             {totalEpisodes > 1 && (
               <span className='text-gray-500 dark:text-gray-400'>
                 {` > ${detail?.episodes_titles?.[currentEpisodeIndex] || `第 ${currentEpisodeIndex + 1} 集`}`}
+              </span>
+            )}
+            {videoQuality && (
+              <span className='ml-2 align-middle rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-300'>
+                {videoQuality}
               </span>
             )}
           </h1>
