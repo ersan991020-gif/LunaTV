@@ -19,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
   const config = await getConfig();
   let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTV';
-  if (storageType !== 'localstorage') {
+  // 始终加载配置（localstorage 模式下也能读取内置源与分类）
+  if (true) {
     siteName = config.SiteConfig.SiteName;
   }
 
