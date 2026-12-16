@@ -192,8 +192,8 @@ function PlayPageClient() {
 
   // 换源加载状态
   const [isVideoLoading, setIsVideoLoading] = useState(true);
-  // 当前画质（从 m3u8 分辨率或视频尺寸读取）
-  const [videoQuality, setVideoQuality] = useState('');
+  // 当前画质徽标：直接写 DOM，避免 setState 触发重渲染影响播放器
+  const qualityRef = useRef<HTMLSpanElement | null>(null);
   const [videoLoadingStage, setVideoLoadingStage] = useState<
     'initing' | 'sourceChanging'
   >('initing');
@@ -1360,13 +1360,20 @@ function PlayPageClient() {
             ensureVideoSource(video, url);
 
             // 记录当前画质：优先读 HLS 的分辨率信息，取不到就用视频实际尺寸
+            const applyQuality = (text: string) => {
+              const el = qualityRef.current;
+              if (el) {
+                if (el.textContent !== text) el.textContent = text;
+                if (el.style.display === 'none') el.style.display = 'inline-block';
+              }
+            };
             const updateQuality = () => {
               try {
                 const levels = hls.levels || [];
                 const idx = hls.currentLevel >= 0 ? hls.currentLevel : 0;
                 const lv = levels[idx];
                 if (lv && lv.width && lv.height) {
-                  setVideoQuality(`${lv.width}x${lv.height}`);
+                  applyQuality(`${lv.width}x${lv.height}`);
                   return;
                 }
               } catch {
@@ -1374,7 +1381,7 @@ function PlayPageClient() {
               }
               const v = video as HTMLVideoElement;
               if (v && v.videoWidth && v.videoHeight) {
-                setVideoQuality(`${v.videoWidth}x${v.videoHeight}`);
+                applyQuality(`${v.videoWidth}x${v.videoHeight}`);
               }
             };
             hls.on(Hls.Events.MANIFEST_PARSED, updateQuality);
@@ -1861,11 +1868,11 @@ function PlayPageClient() {
                 {` > ${detail?.episodes_titles?.[currentEpisodeIndex] || `第 ${currentEpisodeIndex + 1} 集`}`}
               </span>
             )}
-            {videoQuality && (
-              <span className='ml-2 align-middle rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-300'>
-                {videoQuality}
-              </span>
-            )}
+            <span
+              ref={qualityRef}
+              style={{ display: 'none' }}
+              className='ml-2 align-middle rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+            />
           </h1>
         </div>
         {/* 第二行：播放器和选集 */}
